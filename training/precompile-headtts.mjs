@@ -7,6 +7,7 @@ import * as utils from './training-node-utils.mjs';
 let input = ".";
 let rest = "http://127.0.0.1:8882/v1/synthesize";
 let voice = "af_bella";
+let language = "en-us";
 let override = false;
 let help = false;
 
@@ -18,6 +19,7 @@ const helpText = utils.buildHelpMessage(
     { flag: '-i, --input <dir|pattern>', description: 'Directory or file pattern for input text files (.txt), default "' + input + '".' },
     { flag: '-r, --rest <url>', description: 'HeadTTS REST API URL, default "' + rest + '".' },
     { flag: '-v, --voice <voice>', description: 'HeadTTS voice, default "' + voice + '".' },
+    { flag: '-l, --language <language>', description: 'HeadTTS language, default "' + language + '".' },
     { flag: '--override', description: 'Replace files if they exist.' },
   ],
   "Generates speech (.wav) and visemes+timestamps (.json) from text files (.txt) using " +
@@ -34,6 +36,8 @@ args.forEach((arg, index) => {
     rest = next;
   } else if ( (arg === '--voice' || arg === '-v') && next ) {
     voice = next;
+  } else if ( (arg === '--language' || arg === '-l') && next ) {
+    language = next;
   } else if ( arg === '--override' ) {
     override = true;
   } else if ( arg === '--help' || arg === '-h' ) {
@@ -50,7 +54,7 @@ const SAMPLE_RATE = 24000;
 const CHANNELS = 1;
 const BITS_PER_SAMPLE = 16;
 
-async function tts(txtFile, wavFile, jsonFile, restUrl, voice) {
+async function tts(txtFile, wavFile, jsonFile, restUrl, voice, language) {
   let totalSentences = 0;
   let totalSamples = 0;
   const pcmChunks = [];
@@ -71,7 +75,7 @@ async function tts(txtFile, wavFile, jsonFile, restUrl, voice) {
         body: JSON.stringify({
           input: s,
           voice: voice,
-          language: "en-us",
+          language: language,
           speed: 1,
           audioEncoding: "pcm"
         })
@@ -177,7 +181,7 @@ for(let i=0; i<N; i++) {
   }
 
   // Run TTS
-  await tts(txtFile, wavFile, jsonFile, rest, voice);
+  await tts(txtFile, wavFile, jsonFile, rest, voice, language);
   
 }
 
